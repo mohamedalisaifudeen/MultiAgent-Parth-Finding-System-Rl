@@ -1,17 +1,29 @@
+
 <div align="center">
 
-# Multi-Agent Pathfinding System
+# Adaptive Multi-Agent Pathfinding
 
-### Adaptive Navigation · Reinforcement Learning · Intelligent Coordination
+### In Dynamic Constraints Using Distributed Learning
 
-**Final-year BEng (Hons) Software Engineering Research Project**
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Research](https://img.shields.io/badge/Type-Academic_Research-7B2FBE?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge)
 
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Research](https://img.shields.io/badge/Project-Academic%20Research-6366F1?style=for-the-badge)](#research-objectives)
-[![MAPF](https://img.shields.io/badge/Domain-Multi--Agent%20Pathfinding-0891B2?style=for-the-badge)](#overview)
-[![Status](https://img.shields.io/badge/Status-In%20Development-F59E0B?style=for-the-badge)](#development-roadmap)
+**Decentralised Intelligence · Adaptive Navigation · Byzantine Resilience**
 
-[Overview](#overview) · [Architecture](#proposed-system-architecture) · [Getting Started](#getting-started) · [Development Workflow](#development-workflow) · [Research](#experimental-evaluation)
+Final Year Research Project  
+BEng (Hons) Software Engineering  
+University of Westminster | Informatics Institute of Technology
+
+---
+
+[Overview](#overview) •
+[Research Problem](#research-problem) •
+[Research Contribution](#proposed-research-contribution) •
+[Architecture](#conceptual-architecture) •
+[Evaluation](#experimental-evaluation) •
+[Roadmap](#development-roadmap)
 
 </div>
 
@@ -19,214 +31,387 @@
 
 ## Overview
 
-Multi-Agent Pathfinding (MAPF) addresses the challenge of coordinating multiple autonomous agents as they navigate a shared environment toward individual destinations while avoiding collisions and conflicts.
+This research investigates decentralised multi-agent pathfinding (MAPF) in dynamic and unreliable environments using distributed learning.
 
-This research project investigates how reinforcement learning can support adaptive multi-agent navigation in environments containing static and dynamic obstacles. The project begins with a lightweight 2D simulation environment, providing a controlled platform for implementing, comparing and evaluating navigation strategies before considering higher-fidelity simulation.
+The proposed framework aims to enable autonomous agents to navigate towards their respective goals while adapting to dynamic obstacles, heterogeneous movement constraints, limited communication and unreliable or Byzantine participants.
 
-> **Research vision:** Develop and evaluate intelligent navigation strategies that enable multiple agents to reach their destinations safely and efficiently under changing environmental conditions.
+Unlike coordination approaches that treat all participating agents as equally reliable, this research investigates a trust-adaptive learning architecture in which agents independently assess the quality of peer contributions and dynamically adjust their reliance on shared information.
 
-## Research Objectives
+The framework will be developed and evaluated within a configurable simulation environment.
 
-- Design a configurable 2D simulation environment for multi-agent navigation.
-- Investigate adaptive path planning using reinforcement learning.
-- Evaluate collision avoidance and coordination between autonomous agents.
-- Compare learning-based approaches with conventional pathfinding baselines.
-- Measure performance under varying agent densities and obstacle configurations.
-- Establish reproducible experimental procedures and measurable evaluation criteria.
+> **Project Status:** Active research and development. The mechanisms and experimental configurations described below represent the proposed research design, not completed or validated results.
 
-## Proposed System Architecture
+---
+
+## Research Problem
+
+Real-world multi-agent systems operate under conditions that challenge conventional pathfinding and coordination approaches.
+
+| Challenge | Description |
+| :--- | :--- |
+| Dynamic environments | Obstacles may appear, disappear or change position during navigation. |
+| Agent heterogeneity | Agents may have different movement capabilities and sensing ranges. |
+| Partial observability | Agents make decisions using limited local information. |
+| Communication constraints | Information exchange is affected by bandwidth limitations, latency and packet loss. |
+| Byzantine behaviour | Some agents may provide unreliable, inconsistent or deliberately corrupted information. |
+| Scalability | Coordination must remain effective as the number of participating agents increases. |
+
+The central research problem is maintaining effective coordination under these combined constraints without depending on a trusted central controller.
+
+---
+
+## Proposed Research Contribution
+
+The proposed framework introduces two interconnected research mechanisms.
+
+### 01 — Quality-Aware Weight Merging (QAWM)
+
+A decentralised aggregation mechanism designed to assign different levels of importance to peer contributions based on locally estimated reliability.
+
+The proposed quality estimation incorporates:
+
+- **Consistency:** Agreement between peer reports and local observations.
+- **Utility:** Estimated contribution of a peer to the receiving agent's local learning performance.
+- **Peer Agreement:** Consistency with information received from neighbouring agents.
+
+Quality scores are continuously updated to reflect changes in agent reliability.
+
+The framework investigates whether reliability-weighted aggregation can improve robustness compared with uniform merging, outlier exclusion and conventional robust aggregation methods.
+
+### 02 — Trust-Adaptive Mutual-Information Regularisation (TA-MIR)
+
+A complementary learning mechanism designed to regulate an agent's dependence on information received from neighbouring agents.
+
+When estimated neighbour reliability decreases, the regularisation mechanism increases the penalty associated with excessive dependence on peer information.
+
+When neighbours are considered reliable, the mechanism permits greater cooperation.
+
+The objective is to investigate whether adaptive reliance regularisation provides additional robustness beyond QAWM alone, particularly under simulated stealthy and colluding Byzantine behaviour.
+
+---
+
+## Conceptual Architecture
 
 ```mermaid
 flowchart TD
-    A[Scenario Configuration] --> B[2D Simulation Environment]
-    B --> C[Agent Observations]
-    C --> D[Navigation Policy]
-    D --> E[Agent Actions]
-    E --> F[Movement and Conflict Resolution]
-    F --> B
-    F --> G[Rewards and Metrics]
-    G --> H[Training and Evaluation]
-    H -. Policy Updates .-> D
-    B --> I[Visualization]
-    H --> J[Experiment Results]
+
+    ENV["Dynamic Multi-Agent Environment"]
+
+    ENV --> OBS["Local Observations"]
+    OBS --> AGENT["Decentralised Learning Agent"]
+
+    PEERS["Neighbouring Agents"] <-->|Peer Information| COM["Communication Protocol"]
+
+    COM --> QUALITY["Local Quality Estimation"]
+
+    QUALITY --> C["Consistency"]
+    QUALITY --> U["Utility"]
+    QUALITY --> P["Peer Agreement"]
+
+    C --> QAWM["Quality-Aware Weight Merging"]
+    U --> QAWM
+    P --> QAWM
+
+    QUALITY --> TRUST["Neighbour Trust Estimation"]
+    TRUST --> TAMIR["Trust-Adaptive MI Regularisation"]
+
+    QAWM --> AGENT
+    TAMIR --> AGENT
+
+    AGENT --> ACTION["Navigation Action"]
+    ACTION --> ENV
+
+    ENV --> METRICS["Experimental Evaluation"]
+
+    style QAWM fill:#1d4ed8,color:#ffffff,stroke:#60a5fa
+    style TAMIR fill:#7c3aed,color:#ffffff,stroke:#a78bfa
+    style AGENT fill:#047857,color:#ffffff,stroke:#34d399
+    style ENV fill:#334155,color:#ffffff
 ```
 
-The architecture is a proposed design, subject to refinement during implementation and experimental validation.
+The proposed architecture follows a decentralised training and decentralised execution (DTDE) approach.
 
-| Component | Responsibility |
-| --- | --- |
-| Simulation environment | Grid representation, obstacles and environment state |
-| Agent system | Agent positions, destinations, observations and actions |
-| Navigation policy | Path planning and learning-based decision making |
-| Conflict resolution | Detect and handle invalid movements and agent conflicts |
-| Training engine | Manage learning episodes and policy updates |
-| Evaluation engine | Collect metrics and compare navigation strategies |
-| Visualization | Display simulation state and agent movement |
+Each agent maintains its local decision-making process and exchanges relevant information with eligible neighbouring agents.
 
-## Technology Stack
+---
 
-| Technology | Purpose | Status |
-| --- | --- | --- |
-| Python 3.11 | Core implementation | Local environment established |
-| NumPy | Numerical operations and state representations | Available locally |
-| PyTorch | Reinforcement learning implementation | Available locally; planned use |
-| Pytest | Automated testing | Available locally; planned integration |
-| Git / GitHub | Version control and collaboration workflow | Repository setup in progress |
-| GitHub Actions | Continuous integration | Planned |
-| NVIDIA Isaac Sim | Potential future 3D simulation extension | Optional future work |
+## Research Objectives
 
-## Proposed Repository Structure
+- Design a decentralised multi-agent pathfinding framework under dynamic constraints.
+- Develop a locally computed, label-free peer reliability mechanism.
+- Investigate quality-aware policy weight aggregation.
+- Develop trust-adaptive mutual-information regularisation.
+- Investigate communication-efficient, stale-tolerant coordination.
+- Evaluate robustness under simulated agent faults and communication constraints.
+- Analyse scalability and identify conditions under which the proposed mechanisms fail to outperform existing approaches.
 
-```text
-adaptive-mapf/
-├── .github/
-│   └── workflows/       # Continuous integration
-├── src/
-│   ├── environment/     # Simulation environment
-│   ├── agents/          # Autonomous agent logic
-│   ├── algorithms/      # Navigation algorithms
-│   ├── simulation/      # Simulation execution
-│   ├── training/        # Reinforcement learning
-│   ├── evaluation/      # Research metrics
-│   └── visualization/   # 2D visualization
-├── configs/             # Experiment configurations
-├── experiments/         # Research experiment definitions
-├── tests/               # Unit and integration tests
-├── docs/                # Technical and research documentation
-├── data/                # Maps and scenario datasets
-├── .gitignore
-├── requirements.txt     # Dependency specification (planned if absent)
-└── README.md
-```
+---
 
-This is the intended structure; directories will be introduced as their components are implemented.
+## Simulation Environment
 
-## Getting Started
+The initial implementation focuses on a two-dimensional grid-based simulation.
 
-### Prerequisites
+The proposed environment will support:
 
-- Python 3.11
-- Git
+| Capability | Planned Support |
+| :--- | :---: |
+| Configurable grid layouts | Yes |
+| Multiple autonomous agents | Yes |
+| Individual start and goal positions | Yes |
+| Static obstacles | Yes |
+| Dynamic obstacles | Yes |
+| Heterogeneous agent capabilities | Yes |
+| Local agent observations | Yes |
+| Collision detection | Yes |
+| Communication delay | Yes |
+| Packet loss | Yes |
+| Synthetic agent faults | Yes |
+| Configurable experimental scenarios | Yes |
 
-### Local setup
+The simulation environment provides a controlled platform for reproducible research experiments.
 
-```bash
-git clone https://github.com/mohamedalisaifudeen/MultiAgent-Parth-Finding-System-Rl.git
-cd MultiAgent-Parth-Finding-System-Rl
-python3.11 -m venv .venv
-source .venv/bin/activate
-```
+Physical robot deployment and real-world UAV testing are outside the scope of this project.
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
-
-Once the dependency manifest is available, install dependencies using:
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-Simulation execution and training commands will be documented as stable entry points become available.
-
-## Development Workflow
-
-The repository adopts a staged development workflow inspired by professional software engineering practices.
-
-```mermaid
-flowchart LR
-    F[feature/*] -->|Pull request| D[DEV]
-    E[experiment/*] -->|Reviewed changes| D
-    D -->|Integration PR| Q[QA]
-    Q -->|Validated release PR| P[main / PROD]
-    P --> R[Versioned Release]
-```
-
-| Branch | Purpose |
-| --- | --- |
-| `main` | Stable, validated research releases |
-| `QA` | Integration testing and experimental validation |
-| `DEV` | Active development and feature integration |
-| `feature/*` | Individual features |
-| `bugfix/*` | Defect corrections |
-| `experiment/*` | Isolated research experiments |
-| `hotfix/*` | Urgent corrections to stable releases |
-
-### Feature development
-
-```bash
-git switch DEV
-git pull origin DEV
-git switch -c feature/your-feature-name
-```
-
-After implementation, review changes before staging and open a pull request into `DEV`. Promote validated changes through `QA` to `main`. Automated quality gates and branch protection are planned.
-
-### Commit conventions
-
-| Prefix | Example |
-| --- | --- |
-| `feat` | `feat: implement grid environment` |
-| `fix` | `fix: resolve agent movement conflict` |
-| `test` | `test: add collision detection tests` |
-| `docs` | `docs: describe evaluation methodology` |
-| `refactor` | `refactor: separate agent state management` |
-| `chore` | `chore: configure project dependencies` |
-| `experiment` | `experiment: evaluate obstacle density` |
+---
 
 ## Experimental Evaluation
 
-The proposed evaluation framework will compare navigation strategies across controlled scenarios using consistent configurations and random seeds.
+The proposed framework will be evaluated through controlled comparative experiments and ablation studies.
 
-| Metric | Description |
-| --- | --- |
-| Success rate | Proportion of agents or scenarios that reach their goals, reported separately |
-| Collision count | Number of detected agent-agent or agent-obstacle collisions |
-| Makespan | Time steps until all agents reach their goals in successful scenarios |
-| Sum of costs | Total arrival-time cost across agents, using a documented cost convention |
-| Path efficiency | Travel cost compared with an appropriate reference path |
-| Computation time | Time required for planning or policy inference |
-| Scalability | Performance as agent count and environment complexity increase |
+### Experimental Variables
 
-Planned comparisons include conventional pathfinding baselines and learning-based strategies, with the final methods selected according to the research methodology. No experimental results are claimed at this stage.
+| Parameter | Proposed Configuration |
+| :--- | :--- |
+| Number of agents | 20, 50, 100, 200 |
+| Byzantine agent proportion | 0%, 10%, 20%, 30% |
+| Communication delay | 100 ms, 500 ms, 1000 ms |
+| Packet loss | Configurable |
+| Map complexity | Configurable |
+| Dynamic obstacle density | Configurable |
+| Agent capabilities | Heterogeneous |
 
-### Reproducibility
+### Evaluation Metrics
 
-Experiments will record scenario configurations, random seeds, algorithm parameters, software versions and evaluation results. Failed or timed-out runs will be reported separately to avoid biasing performance comparisons.
+| Metric | Purpose |
+| :--- | :--- |
+| Success Rate | Measure successful goal completion without collisions. |
+| Path Efficiency | Evaluate travel distance and time relative to reference paths. |
+| Communication Overhead | Measure message frequency and bandwidth consumption. |
+| Convergence Latency | Measure the time required for coordination to stabilise. |
+| Scalability | Evaluate performance degradation as fleet size increases. |
+| False Down-weighting | Assess whether honest but atypical agents are incorrectly considered unreliable. |
+
+### Comparative Baselines
+
+The research proposes comparisons against the following approaches:
+
+| Method | Category |
+| :--- | :--- |
+| CBS / ECBS | Classical centralised pathfinding |
+| QMIX | Centralised training with decentralised execution |
+| PRIMAL | Learning-based decentralised pathfinding |
+| Uniform Weight Merging | Unweighted aggregation |
+| Outlier Exclusion | Reliability-based exclusion |
+| Trimmed Mean | Robust aggregation |
+| Geometric Median | Robust aggregation |
+| QAWM | Proposed quality-aware aggregation |
+| QAWM + TA-MIR | Proposed combined framework |
+
+The evaluation will investigate both the benefits and limitations of the proposed mechanisms.
+
+---
+
+## Research Applications
+
+Potential application domains motivating this research include:
+
+- Autonomous warehouse robot fleets.
+- Automated guided vehicles (AGVs).
+- UAV fleet coordination.
+- Autonomous logistics systems.
+- Disaster-response robotics.
+- Distributed autonomous navigation.
+
+These domains motivate the research. The project itself is evaluated through simulation rather than operational deployment.
+
+---
+
+## Technology Stack
+
+<div align="center">
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-013243?style=for-the-badge&logo=numpy&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+
+</div>
+
+The proposed implementation uses Python-based simulation, reinforcement learning and numerical computing technologies.
+
+The final selection of supporting frameworks and libraries will evolve during implementation.
+
+---
 
 ## Development Roadmap
 
-| Phase | Deliverable | Status |
-| --- | --- | --- |
-| 01 | Repository setup and development environment | In progress |
-| 02 | Configurable 2D simulation environment | In progress |
-| 03 | Agent movement and collision handling | Planned |
-| 04 | Conventional pathfinding baselines | Planned |
-| 05 | Reinforcement learning integration | Planned |
-| 06 | Multi-agent coordination and dynamic scenarios | Planned |
-| 07 | Benchmarking and experimental evaluation | Planned |
-| 08 | Research documentation and stable release | Planned |
-| 09 | Higher-fidelity 3D simulation | Optional future work |
+- [ ] Phase 01 — Simulation environment development
+- [ ] Phase 02 — Agent observation and action modelling
+- [ ] Phase 03 — Local reinforcement learning
+- [ ] Phase 04 — Distributed communication protocol
+- [ ] Phase 05 — Synthetic fault simulation
+- [ ] Phase 06 — Quality-Aware Weight Merging
+- [ ] Phase 07 — Trust-Adaptive Mutual-Information Regularisation
+- [ ] Phase 08 — Baseline implementation
+- [ ] Phase 09 — Comparative experiments and ablation studies
+- [ ] Phase 10 — Research analysis and documentation
 
-## Academic Context
+---
+
+## Software Development Lifecycle
+
+This repository follows a structured software development workflow with separate development, quality assurance and production branches.
+
+```mermaid
+flowchart LR
+
+    F["Feature Branch"] --> D["DEV"]
+    E["Experiment Branch"] --> D
+    B["Bugfix Branch"] --> D
+
+    D -->|Integration| Q["QA"]
+    Q -->|Validated Release| P["main / PROD"]
+
+    style D fill:#2563eb,color:#ffffff
+    style Q fill:#d97706,color:#ffffff
+    style P fill:#059669,color:#ffffff
+```
+
+### Branching Strategy
+
+| Branch | Purpose |
+| :--- | :--- |
+| `main` | Stable and validated research releases |
+| `QA` | Quality assurance and experimental validation |
+| `DEV` | Active development and integration |
+| `feature/*` | New feature implementation |
+| `experiment/*` | Experimental algorithm development |
+| `bugfix/*` | Bug resolution |
+| `hotfix/*` | Critical release corrections |
+| `docs/*` | Documentation updates |
+
+### Commit Conventions
+
+| Prefix | Purpose |
+| :--- | :--- |
+| `feat:` | New functionality |
+| `fix:` | Bug fixes |
+| `refactor:` | Code restructuring |
+| `test:` | Automated tests |
+| `docs:` | Documentation |
+| `experiment:` | Research experiments |
+| `perf:` | Performance improvements |
+| `chore:` | Repository maintenance |
+| `ci:` | Continuous integration configuration |
+
+### Engineering Practices
+
+The project aims to adopt:
+
+- Feature-based development.
+- Pull request-based integration.
+- Automated unit and integration testing.
+- Continuous integration.
+- Version-controlled experiment configurations.
+- Structured release management.
+- Reproducible experimental workflows.
+
+---
+
+## Getting Started
+
+Clone the repository:
+
+```bash
+git clone https://github.com/mohamedalisaifudeen/MultiAgent-Parth-Finding-System-Rl.git
+
+cd MultiAgent-Parth-Finding-System-Rl
+```
+
+Switch to the development branch:
+
+```bash
+git switch DEV
+```
+
+Create a Python virtual environment:
+
+```bash
+python3.11 -m venv .venv
+```
+
+Activate the environment on macOS or Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Dependency installation and simulation execution instructions will be updated as the implementation progresses.
+
+---
+
+## Research Reproducibility
+
+The experimental methodology aims to support reproducible evaluation through:
+
+- Controlled random seeds.
+- Version-controlled experiment configurations.
+- Separate training, validation and evaluation scenarios.
+- Consistent baseline comparison conditions.
+- Recorded simulation parameters.
+- Structured experimental logs.
+- Comparative and ablation analysis.
+
+Experimental findings will be documented following implementation and evaluation.
+
+---
+
+## Research Scope and Limitations
+
+This project investigates decentralised coordination within a simulated environment.
+
+The proposed threat model assumes an honest majority within each local agent neighbourhood.
+
+The research does not claim formal Byzantine fault-tolerance guarantees, mathematical convergence guarantees or readiness for safety-critical physical deployment.
+
+The effectiveness of the proposed mechanisms remains subject to empirical evaluation.
+
+---
+
+## Academic Information
 
 | | |
-| --- | --- |
-| Researcher | Muhammed Ali Saifudeen |
-| Degree | BEng (Hons) Software Engineering |
-| University | University of Westminster |
-| Institution | Informatics Institute of Technology (IIT), Sri Lanka |
-| Academic year | 2026–2027 |
-| Research area | Multi-agent systems, reinforcement learning and pathfinding |
-
-## License and Academic Use
-
-This repository is maintained as part of an undergraduate research project. No open-source license has been selected at this stage. Redistribution and reuse are subject to applicable university requirements and copyright permissions.
+| :--- | :--- |
+| **Researcher** | Muhammed Ali Saifudeen |
+| **Supervisor** | Hasindu Ramanayake |
+| **Programme** | BEng (Hons) Software Engineering |
+| **Institution** | Informatics Institute of Technology |
+| **University** | University of Westminster |
+| **Project Type** | Final Year Research Project |
+| **Research Area** | Multi-Agent Reinforcement Learning and Distributed Intelligence |
 
 ---
 
 <div align="center">
 
-**Multi-Agent Pathfinding System**
+### Adaptive Intelligence. Distributed Coordination. Resilient Autonomy.
 
-*Research-driven engineering for intelligent autonomous navigation.*
+**Adaptive Multi-Agent Pathfinding in Dynamic Constraints Using Distributed Learning**
+
+Final Year Research Project
+
+Copyright © 2026 Muhammed Ali Saifudeen
 
 </div>

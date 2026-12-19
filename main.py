@@ -18,11 +18,20 @@ def main():
         while True:
             actions=[int(rng.integers(0,5)) for _ in range(len(env.n_agents))]
             (observations, rewards,terminated,truncated,infos) = env.step(actions)
+            agent_positions=set(env.get_agent_positions())
+            dynamic_positions=set(env.obstacle_manager.get_positions())
+            blockage_positions=set(env.blockage_manager.get_positions())
+            assert blockage_positions.isdisjoint(agent_positions), "Blockage positions overlap with agent positions"
+            assert blockage_positions.isdisjoint(dynamic_positions), "A temporary blockage position overlaps with a dynamic obstacle position"
+            assert dynamic_positions.isdisjoint(agent_positions), "Dynamic obstacle positions overlap with agent positions"
             print(f"\nStep: {env.current_step}, Rewards: {rewards}")
             print(f"dynamic_obstacle_positions: {env.obstacle_manager.get_positions()}")
+            print(f"temporary_blockage_positions: " f"{env.blockage_manager.get_positions()}")
             for i,info in enumerate(infos):
                 if(info["dynamic_obstacle_blocked"]):
                     print(f"Agent {i} ({info['agent_type']}) is blocked by a dynamic obstacle at position {info['dynamic_obstacle_position']}")
+                if(info["temporary_blocked"]):
+                    print(f"Agent {i} ({info['agent_type']}) is temporarily blocked by a blockage at position {env.blockage_manager.get_positions()}")
                 print(
                     f"Agent {i} "
                     f"({info['agent_type']}) "

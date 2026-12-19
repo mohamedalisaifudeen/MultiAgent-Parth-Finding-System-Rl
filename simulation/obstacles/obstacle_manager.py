@@ -45,7 +45,12 @@ class ObstacleManager:
 
     def get_positions(self):
         return [obstacle.position for obstacle in self.obstacles]
-    def step(self,current_step,agent_positions):
+
+    def is_obstacle(self,position):
+        return position in self.get_positions()
+
+    def step(self,current_step,agent_positions,blocked_cells=None):
+        blocked_cells=set(blocked_cells or [])
         occupied_agent={tuple(position) for position in agent_positions}
         occupied_obstacles=self.get_positions()
         for obstacles in self.obstacles:
@@ -59,7 +64,7 @@ class ObstacleManager:
                     old_position[0]+dr,
                     old_position[1]+dc
                 )
-                if candidate in self.free_cells_set and candidate not in occupied_agent and candidate not in occupied_obstacles:
+                if candidate in self.free_cells_set and candidate not in occupied_agent and candidate not in occupied_obstacles and candidate not in blocked_cells:
                     valid_moves.append(candidate)
             if valid_moves:
                 index=self.rng.integers(0,len(valid_moves))

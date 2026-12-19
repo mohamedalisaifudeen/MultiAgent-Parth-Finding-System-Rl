@@ -6,6 +6,7 @@ from agents.agent import Agent
 from agents.profile import AGENT_PROFILES
 from simulation.observation import ObservationProcessor
 from simulation.obstacles.obstacle_manager import ObstacleManager
+from simulation.blockages import BlockageManager
 from simulation.maps import WAREHOUSE_MAP
 
 class AdaptiveMAPFEnvironment:
@@ -41,6 +42,14 @@ class AdaptiveMAPFEnvironment:
             movement_interval=2,
             seed=seed
         )
+        self.blockage_manager=BlockageManager(
+            free_cells=self.obstacle_manager.free_cells_set,
+            generation_interval=15,
+            blockage_duration=8,
+            max_blockages=2,
+            seed=seed
+        )
+        self.temporary_blocked=[False]*len(self.n_agents)
     def process_observations(self,observations):
         processed_observations=[]
         positions=self.get_agent_positions()
@@ -52,6 +61,7 @@ class AdaptiveMAPFEnvironment:
         return processed_observations
 
     def process_actions(self,actions):
+        self.temporary_blocked=[False]*len(self.n_agents)
         if(len(actions)!=len(self.n_agents)):
             raise ValueError(f"Expected {len(self.n_agents)} actions, got {len(actions)}")
         processed_actions=[]
@@ -69,6 +79,10 @@ class AdaptiveMAPFEnvironment:
             dr,dc=self.config.MOVES[action]
             r,c=positions[i]
             candiate=(r+dr,c+dc)
+            if(self.blockage_manager.is_blocked(candiate)):
+                processed_actions.append(0)
+                self.temporary_blocked[i]=True
+                continue
             if(candiate in dynamic_positions):
                 processed_actions.append(0)
                 self.dynamic_blocked[i]=True
@@ -82,7 +96,8 @@ class AdaptiveMAPFEnvironment:
             agent.reset()
         observations,infos= self.env.reset()
         self.obstacle_manager.reset(self.get_agent_positions())
-        
+        self.blockage_manager.reset()
+        self.temporary_blocked=[False]*len(self.n_agents)
         observations=self.process_observations(observations)
         return observations, infos
 
@@ -92,8 +107,10 @@ class AdaptiveMAPFEnvironment:
         self.current_step+=1
         (observations, rewards, terminated, truncated, infos) = self.env.step(executed_actions)
 
-        self.obstacle_manager.step(current_step=self.current_step,agent_positions=self.get_agent_positions())
-        
+        self.obstacle_manager.step(current_step=self.current_step,agent_positions=self.get_agent_positions(),blocked_cells=self.blockage_manager.get_positions())
+        self.blockage_manager.update(current_step=self.current_step,agent_position=self.get_agent_positions(),
+    dynamic_obstacle_positions=self.obstacle_manager.get_positions()
+)
 
         for i,agent in enumerate(self.n_agents):
             if(not agent.completed):
@@ -103,6 +120,7 @@ class AdaptiveMAPFEnvironment:
             infos[i]["agent_type"]=(agent.profile.name)
             infos[i]["dynamic_obstacle_blocked"]=self.dynamic_blocked[i]
             infos[i]["dynamic_obstacle_position"]=self.obstacle_manager.get_positions()
+            infos[i]["temporary_blocked"]=self.temporary_blocked[i]
         observations=self.process_observations(observations)
         return observations, rewards, terminated, truncated, infos
 
@@ -127,7 +145,8 @@ class AdaptiveMAPFEnvironment:
             dtype=np.float32
         )
         ar,ac=agent_position
-        for r,c in self.obstacle_manager.get_positions():
+        blocked_positions=(set(self.obstacle_manager.get_positions())|set(self.blockage_manager.get_positions()))
+        for r,c in blocked_positions:
             dr=r-ar
             dc=c-ac
             if(abs(dr)<=profile.sensing_radius and abs(dc)<=profile.sensing_radius):
